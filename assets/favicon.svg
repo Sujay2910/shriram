@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="jaggeryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5b340"/>
+      <stop offset="50%" style="stop-color:#d4881c"/>
+      <stop offset="100%" style="stop-color:#b35c10"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="64" height="64" rx="14" fill="#0b0a09"/>
+  
+  <!-- Jaggery Block -->
+  <rect x="12" y="18" width="40" height="32" rx="8" fill="url(#jaggeryGrad)"/>
+  
+  <!-- Shine -->
+  <ellipse cx="22" cy="28" rx="8" ry="5" fill="rgba(255,255,255,0.3)"/>
+  
+  <!-- SG initials -->
+  <text x="32" y="40" font-family="Arial" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">SG</text>
+  
+  <!-- Accent dots -->
+  <circle cx="16" cy="12" r="3" fill="#4ade80"/>
+  <circle cx="48" cy="12" r="3" fill="#4ade80"/>
+</svg>

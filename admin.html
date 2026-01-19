@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Shriram Gul</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0a09;
+      --panel: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.12);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.68);
+      --accent: #f5b340;
+      --green: #4ade80;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: Manrope, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header h1 {
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .header h1 img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+    }
+    
+    .header a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    
+    .stat-card h3 {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    
+    .stat-card .value {
+      font-size: 32px;
+      font-weight: 800;
+    }
+    
+    .stat-card.accent .value { color: var(--accent); }
+    .stat-card.green .value { color: var(--green); }
+    .stat-card.blue .value { color: var(--blue); }
+    
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .section h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .refresh-btn {
+      background: rgba(245,179,64,0.12);
+      border: 1px solid rgba(245,179,64,0.18);
+      color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    
+    .refresh-btn:hover {
+      background: rgba(245,179,64,0.2);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    
+    td {
+      font-size: 14px;
+    }
+    
+    .status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    
+    .status.pending {
+      background: rgba(245,179,64,0.12);
+      color: var(--accent);
+    }
+    
+    .status.confirmed {
+      background: rgba(59,130,246,0.12);
+      color: var(--blue);
+    }
+    
+    .status.delivered {
+      background: rgba(74,222,128,0.12);
+      color: var(--green);
+    }
+    
+    .status.cancelled {
+      background: rgba(239,68,68,0.12);
+      color: var(--red);
+    }
+    
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+    
+    .api-url {
+      background: rgba(0,0,0,0.3);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .api-url input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: monospace;
+      font-size: 13px;
+      outline: none;
+    }
+    
+    .api-url button {
+      background: var(--accent);
+      color: #1b1205;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+    
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 12px;
+      vertical-align: middle;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    @media (max-width: 768px) {
+      th, td { padding: 8px; font-size: 12px; }
+      .stat-card .value { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>
+      <img src="./assets/logo.svg" alt="Logo">
+      Shriram Gul - Admin Dashboard
+    </h1>
+    <a href="index.html">← Back to Website</a>
+  </header>
+  
+  <div class="container">
+    <div class="api-url">
+      <span>API URL:</span>
+      <input type="text" id="apiUrl" value="http://localhost:3000/api" placeholder="Enter backend API URL">
+      <button onclick="connectAPI()">Connect</button>
+    </div>
+    
+    <div class="stats-grid">
+      <div class="stat-card accent">
+        <h3>Total Orders</h3>
+        <div class="value" id="totalOrders">-</div>
+      </div>
+      <div class="stat-card">
+        <h3>Pending</h3>
+        <div class="value" id="pendingOrders">-</div>
+      </div>
+      <div class="stat-card green">
+        <h3>Delivered</h3>
+        <div class="value" id="deliveredOrders">-</div>
+      </div>
+      <div class="stat-card blue">
+        <h3>Inquiries</h3>
+        <div class="value" id="totalInquiries">-</div>
+      </div>
+    </div>
+    
+    <div class="section">
+      <h2>
+        Recent Orders
+        <button class="refresh-btn" onclick="loadOrders()">Refresh</button>
+      </h2>
+      <div id="ordersTable">
+        <p class="empty">Connect to backend to view orders</p>
+      </div>
+    </div>
+    
+    <div class="section">
+      <h2>
+        Recent Inquiries
+        <button class="refresh-btn" onclick="loadInquiries()">Refresh</button>
+      </h2>
+      <div id="inquiriesTable">
+        <p class="empty">Connect to backend to view inquiries</p>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    let API_URL = localStorage.getItem('shriram_api_url') || 'http://localhost:3000/api';
+    document.getElementById('apiUrl').value = API_URL;
+    
+    function connectAPI() {
+      API_URL = document.getElementById('apiUrl').value.trim();
+      localStorage.setItem('shriram_api_url', API_URL);
+      loadAll();
+    }
+    
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_URL}/stats`);
+        const data = await res.json();
+        document.getElementById('totalOrders').textContent = data.totalOrders || 0;
+        document.getElementById('pendingOrders').textContent = data.pendingOrders || 0;
+        document.getElementById('deliveredOrders').textContent = data.deliveredOrders || 0;
+        document.getElementById('totalInquiries').textContent = data.totalInquiries || 0;
+      } catch (e) {
+        console.error('Failed to load stats:', e);
+      }
+    }
+    
+    async function loadOrders() {
+      const container = document.getElementById('ordersTable');
+      container.innerHTML = '<p class="loading">Loading orders</p>';
+      
+      try {
+        const res = await fetch(`${API_URL}/orders`);
+        const orders = await res.json();
+        
+        if (orders.length === 0) {
+          container.innerHTML = '<p class="empty">No orders yet</p>';
+          return;
+        }
+        
+        const rows = orders.reverse().slice(0, 20).map(order => `
+          <tr>
+            <td><strong>${order.orderId}</strong></td>
+            <td>${order.name}</td>
+            <td>${order.city}${order.pincode ? ` - ${order.pincode}` : ''}</td>
+            <td>${order.product}</td>
+            <td>${order.quantity}</td>
+            <td><span class="status ${order.status}">${order.status}</span></td>
+            <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+          </tr>
+        `).join('');
+        
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } catch (e) {
+        container.innerHTML = '<p class="empty">Failed to load orders. Check API connection.</p>';
+      }
+    }
+    
+    async function loadInquiries() {
+      const container = document.getElementById('inquiriesTable');
+      container.innerHTML = '<p class="loading">Loading inquiries</p>';
+      
+      try {
+        const res = await fetch(`${API_URL}/inquiries`);
+        const inquiries = await res.json();
+        
+        if (inquiries.length === 0) {
+          container.innerHTML = '<p class="empty">No inquiries yet</p>';
+          return;
+        }
+        
+        const rows = inquiries.reverse().slice(0, 20).map(inq => `
+          <tr>
+            <td>${inq.name}</td>
+            <td>${inq.email || inq.phone || '-'}</td>
+            <td>${inq.subject}</td>
+            <td>${inq.message.substring(0, 50)}${inq.message.length > 50 ? '...' : ''}</td>
+            <td>${new Date(inq.createdAt).toLocaleDateString()}</td>
+          </tr>
+        `).join('');
+        
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } catch (e) {
+        container.innerHTML = '<p class="empty">Failed to load inquiries. Check API connection.</p>';
+      }
+    }
+    
+    function loadAll() {
+      loadStats();
+      loadOrders();
+      loadInquiries();
+    }
+    
+    // Auto-load on page load
+    loadAll();
+    
+    // Refresh every 30 seconds
+    setInterval(loadAll, 30000);
+  </script>
+</body>
+</html>
